@@ -13,10 +13,7 @@ $base      = '/chamados.php';
 $verBase   = '/chamado.php';
 $titulo    = 'Meus chamados';
 require __DIR__ . '/../templates/header.php';
-?>
-<section class="caixa">
-  <h1>Meus chamados</h1>
-  <p><a class="btn" href="/chamado-novo.php">Abrir novo chamado</a></p>
-<?php require __DIR__ . '/../templates/lista.php'; ?>
-</section>
-<?php require __DIR__ . '/../templates/footer.php'; ?>
+echo topo_pagina('Meus chamados', 'Edite ou exclua enquanto estiver pendente. Depois que o atendimento começa, só consulta.',
+    '<a class="btn" href="/chamado-novo.php">' . icone('mais', 16) . ' Novo chamado</a>');
+require __DIR__ . '/../templates/lista.php';
+require __DIR__ . '/../templates/footer.php';

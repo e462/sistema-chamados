@@ -21,31 +21,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     http_response_code(422);
 }
 
+$cls = fn(string $c): string => isset($erros[$c]) ? ' class="invalido"' : '';
 $titulo = 'Cadastro';
+$layout = 'auth';
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="caixa estreita">
-  <h1>Criar conta de funcionário</h1>
-  <form method="post" action="/register.php" novalidate>
-    <?= csrf_campo() ?>
-    <label for="nome">Nome</label>
-    <input type="text" id="nome" name="nome" value="<?= e($dados['nome']) ?>" maxlength="100" required>
+      <h1>Criar conta</h1>
+      <p class="sub">Cadastro de funcionário. Leva menos de um minuto.</p>
+      <form method="post" action="/register.php" novalidate>
+        <?= csrf_campo() ?>
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" name="nome" value="<?= e($dados['nome']) ?>" maxlength="100" placeholder="Seu nome completo"<?= $cls('nome') ?> required>
 <?php if (isset($erros['nome'])): ?><p class="erro-campo"><?= e($erros['nome']) ?></p><?php endif; ?>
 
-    <label for="email">E-mail</label>
-    <input type="email" id="email" name="email" value="<?= e($dados['email']) ?>" maxlength="190" autocomplete="username" required>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" value="<?= e($dados['email']) ?>" maxlength="190" autocomplete="username" placeholder="voce@empresa.test"<?= $cls('email') ?> required>
 <?php if (isset($erros['email'])): ?><p class="erro-campo"><?= e($erros['email']) ?></p><?php endif; ?>
 
-    <label for="senha">Senha (mín. 8, com letra e número)</label>
-    <input type="password" id="senha" name="senha" autocomplete="new-password" required>
-<?php if (isset($erros['senha'])): ?><p class="erro-campo"><?= e($erros['senha']) ?></p><?php endif; ?>
+        <?= campo_senha('senha', 'senha', 'Senha (mín. 8, com letra e número)', 'new-password', $erros['senha'] ?? null) ?>
+        <?= campo_senha('confirmacao', 'confirmacao', 'Confirmação da senha', 'new-password', $erros['confirmacao'] ?? null) ?>
 
-    <label for="confirmacao">Confirmação da senha</label>
-    <input type="password" id="confirmacao" name="confirmacao" autocomplete="new-password" required>
-<?php if (isset($erros['confirmacao'])): ?><p class="erro-campo"><?= e($erros['confirmacao']) ?></p><?php endif; ?>
-
-    <div class="acoes"><button class="btn" type="submit">Cadastrar</button>
-      <a href="/login.php">Já tenho conta</a></div>
-  </form>
-</section>
+        <div class="acoes"><button class="btn btn-bloco" type="submit">Criar conta</button></div>
+      </form>
+      <p class="rodape-form">Já tem conta? <a href="/login.php">Entrar</a></p>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

@@ -13,9 +13,6 @@ $base      = '/admin/chamados.php';
 $verBase   = '/admin/chamado.php';
 $titulo    = 'Todos os chamados';
 require __DIR__ . '/../../templates/header.php';
-?>
-<section class="caixa">
-  <h1>Todos os chamados</h1>
-<?php require __DIR__ . '/../../templates/lista.php'; ?>
-</section>
-<?php require __DIR__ . '/../../templates/footer.php'; ?>
+echo topo_pagina('Todos os chamados', 'Clique no título para atender: mudar status e responder.');
+require __DIR__ . '/../../templates/lista.php';
+require __DIR__ . '/../../templates/footer.php';

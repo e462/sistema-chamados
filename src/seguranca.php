@@ -16,8 +16,8 @@ function iniciar_aplicacao(): void
         }
         // Página simples e SEM acessar o banco (o próprio banco pode ser a causa do erro).
         echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Erro</title>'
-           . '<link rel="stylesheet" href="/css/style.css"><main class="caixa"><h1>Erro interno</h1>'
-           . '<p>Não foi possível concluir a operação. Tente novamente mais tarde.</p></main></html>';
+           . '<link rel="stylesheet" href="/css/style.css"><div class="simples"><main class="simples-conteudo"><section class="card card-corpo">'
+           . '<h1>Erro interno</h1><p>Não foi possível concluir a operação. Tente novamente mais tarde.</p></section></main></div></html>';
     });
 
     cabecalhos_seguranca();
@@ -26,7 +26,7 @@ function iniciar_aplicacao(): void
 
 function cabecalhos_seguranca(): void
 {
-    header("Content-Security-Policy: default-src 'self'; script-src 'none'; object-src 'none'; "
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; "
          . "base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
@@ -169,9 +169,11 @@ function erro_http(int $codigo, string $mensagem): never
         405 => 'Método não permitido',
         default => 'Erro',
     };
+    $titulo = $titulo . ' (' . $codigo . ')';
     require __DIR__ . '/../templates/header.php';
-    echo '<section class="caixa"><h1>' . e($codigo . ' — ' . $titulo) . '</h1><p>' . e($mensagem)
-       . '</p><p><a href="/index.php">Voltar ao início</a></p></section>';
+    echo '<section class="card card-corpo destaque"><div class="erro-codigo">Erro ' . e((string) $codigo) . '</div>'
+       . '<h1>' . e($titulo) . '</h1><p class="suave">' . e($mensagem) . '</p>'
+       . '<div class="acoes"><a class="btn" href="/index.php">Voltar ao início</a></div></section>';
     require __DIR__ . '/../templates/footer.php';
     exit;
 }

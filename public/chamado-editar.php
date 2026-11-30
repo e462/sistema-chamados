@@ -38,8 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $titulo = 'Editar chamado #' . $id;
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="caixa">
-  <h1>Editar chamado #<?= e((string) $id) ?></h1>
+<a class="voltar" href="/chamado.php?id=<?= e((string) $id) ?>"><?= icone('voltar', 16) ?> Voltar ao chamado</a>
+<?= topo_pagina('Editar chamado #' . $id, 'Você pode editar enquanto o chamado estiver pendente.') ?>
+<div class="card destaque"><div class="card-corpo">
 <?php $acao = '/chamado-editar.php?id=' . $id; $botao = 'Salvar alterações'; require __DIR__ . '/../templates/form-chamado.php'; ?>
-</section>
+</div></div>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

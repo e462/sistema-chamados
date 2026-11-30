@@ -7,5 +7,6 @@ require __DIR__ . '/seguranca.php';
 require __DIR__ . '/auditoria.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/chamados.php';
+require __DIR__ . '/visual.php';
 
 iniciar_aplicacao();

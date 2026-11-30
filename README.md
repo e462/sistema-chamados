@@ -3,7 +3,7 @@
 MVP de um sistema interno de chamados de suporte técnico (Atividade Final — Desenvolvimento Full Stack 2026-2).
 Funcionários abrem e acompanham chamados; o administrador atende. O foco é **autenticação, autorização e segurança**.
 
-**Stack:** PHP 8.1+ (PDO) · MySQL 8 / MariaDB 10.5+ · HTML + CSS próprio (sem framework, sem JavaScript, sem CDN).
+**Stack:** PHP 8.1+ (PDO) · MySQL 8 / MariaDB 10.5+ · HTML + CSS próprio (sem framework e sem CDN; o único JavaScript é o botão de mostrar/ocultar senha).
 
 > **Repositório:** _(cole aqui o link do seu GitHub)_
 
@@ -66,20 +66,30 @@ Qualquer pessoa que se cadastre em `/register.php` recebe **sempre** o perfil de
 ## Testes automatizados
 
 ```bash
-bash tests/run-tests.sh          # 275 verificações HTTP + SQL
+bash tests/run-tests.sh          # 290 verificações HTTP + SQL
 ```
 
 ⚠️ O script **apaga e recria o banco `chamados`** (e roda `seed.php --demo`) — use só em ambiente de desenvolvimento.
 Precisa de `curl` e do cliente `mariadb`/`mysql` com acesso administrativo (`ROOT_SQL="mysql -u root -pSENHA"` se necessário).
-Resultado da última execução: [`docs/resultado-testes.txt`](docs/resultado-testes.txt).
+Resultado da última execução: [`docs/resultado-testes.txt`](docs/resultado-testes.txt) e [`docs/resultado-e2e-navegador.txt`](docs/resultado-e2e-navegador.txt).
+
+Teste opcional **em navegador de verdade** (Chrome via Playwright: login, botão do olho, criar/editar/excluir pela lista,
+XSS sem `alert()`, atendimento do admin, logout + voltar): `pip install playwright` e
+`BASE=http://localhost:8080 CHROME=/caminho/do/chrome python3 tests/e2e_navegador.py` (num banco recém-criado pelo seed).
+
+## Visual
+
+Tema **preto, branco e vermelho**, em `public/css/style.css` (variáveis de cor no topo do arquivo: troque `--vermelho` para mudar o destaque).
+Menu lateral, painel com cartões de contagem, linha do tempo do status (Pendente → Em atendimento → Resolvido),
+botões **Editar/Excluir** na própria lista (só em chamados pendentes) e botão de **mostrar/ocultar senha** no login e no cadastro.
 
 ## Estrutura
 
 ```
-public/        único diretório exposto ao navegador (document root)
+public/        único diretório exposto ao navegador (document root): páginas, css/, js/, favicon
   admin/       páginas do administrador
-src/           config (PDO/.env), seguranca, auth, chamados, auditoria
-templates/     header.php, footer.php, lista.php, form-chamado.php
+src/           config (PDO/.env), seguranca, auth, chamados, auditoria, visual (ícones e etiquetas)
+templates/     header.php (3 layouts), footer.php, lista.php, form-chamado.php, stepper.php
 database/      schema.sql
 scripts/       seed.php (inicialização; só linha de comando)
 tests/         run-tests.sh

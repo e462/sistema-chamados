@@ -71,7 +71,7 @@ autorização depende do HTML.
 4. **Regra de edição aplicada no `UPDATE`/`DELETE`.** `... AND status = 'pendente'` dentro da própria instrução: elimina a janela entre "checar" e "alterar" (condição de corrida).
 5. **Perfil nunca vem do cliente.** O `INSERT` do cadastro público escreve `'funcionario'` direto no SQL; não existe nenhum endpoint que altere `perfil` (RS10). O admin só nasce no `seed.php`.
 6. **CSRF por token de sessão** em todo POST (inclui login, cadastro e logout). Logout é POST, não link.
-7. **Sem CDN e sem JavaScript.** CSS próprio e `Content-Security-Policy: default-src 'self'` — mesmo que um XSS escapasse do escape de saída, o navegador não executaria script injetado.
+7. **Sem CDN; JavaScript mínimo e só em arquivo próprio.** CSS próprio e `Content-Security-Policy: default-src 'self'; script-src 'self'`: mesmo que um XSS escapasse do escape de saída, o navegador não executaria script injetado (scripts embutidos são bloqueados). Começou como `script-src 'none'`; passou a `'self'` quando foi pedido o botão de mostrar/ocultar senha (único uso de JavaScript).
 8. **Status avança um passo por vez.** `pendente → em_atendimento → resolvido`; regressão ou salto é rejeitado no servidor.
 9. **Dados do banco com defesa em profundidade.** `ENUM` para perfil/categoria/prioridade/status, `CHECK` contra texto vazio, `UNIQUE(email)`, FK `RESTRICT`.
 10. **Resposta 404 para "não é seu" e 403 para "rota administrativa".** O primeiro evita enumeração de IDs; o segundo é uma rota que existe publicamente, então não há o que esconder.

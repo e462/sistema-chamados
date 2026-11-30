@@ -1,0 +1,23 @@
+Login e botão de mostrar senha
+  ok   senha começa oculta
+  ok   clique no olho mostra a senha
+  ok   novo clique oculta de novo
+  ok   login leva ao painel
+Criar, editar e excluir pelos botões da lista
+  ok   chamado criado como pendente
+  ok   linha do chamado novo tem Editar e Excluir
+  ok   edição salva
+  ok   excluído: aviso e sumiu da lista
+  ok   chamados em atendimento/resolvido não têm Excluir
+XSS no navegador (nenhum alert pode disparar)
+  ok   nenhum diálogo alert() abriu (carlos)
+  ok   nenhum diálogo alert() abriu (admin vendo os mesmos chamados)
+  ok   nenhum erro de JavaScript
+  ok   nenhuma violação de CSP no console
+Administrador: atender e fechar
+  ok   status atualizado
+Logout e botão voltar
+  ok   logout leva ao login
+  ok   botão voltar não mostra área privada (pede login)
+
+RESULTADO: tudo certo

@@ -24,21 +24,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titulo = 'Entrar';
+$layout = 'auth';
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="caixa estreita">
-  <h1>Entrar</h1>
+      <h1>Entrar</h1>
+      <p class="sub">Use seu e-mail e senha para acessar o sistema.</p>
 <?php if ($erro): ?>
-  <div class="aviso aviso-erro" role="alert"><?= e($erro) ?></div>
+      <div class="aviso aviso-erro" role="alert"><?= icone('alerta') ?><span><?= e($erro) ?></span></div>
 <?php endif; ?>
-  <form method="post" action="/login.php" novalidate>
-    <?= csrf_campo() ?>
-    <label for="email">E-mail</label>
-    <input type="email" id="email" name="email" value="<?= e($email) ?>" maxlength="190" autocomplete="username" required>
-    <label for="senha">Senha</label>
-    <input type="password" id="senha" name="senha" autocomplete="current-password" required>
-    <div class="acoes"><button class="btn" type="submit">Entrar</button>
-      <a href="/register.php">Criar conta</a></div>
-  </form>
-</section>
+      <form method="post" action="/login.php" novalidate>
+        <?= csrf_campo() ?>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" value="<?= e($email) ?>" maxlength="190" autocomplete="username" placeholder="voce@empresa.test" required>
+        <?= campo_senha('senha', 'senha', 'Senha', 'current-password') ?>
+        <div class="acoes"><button class="btn btn-bloco" type="submit">Entrar</button></div>
+      </form>
+      <p class="rodape-form">Ainda não tem conta? <a href="/register.php">Cadastre-se</a></p>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

@@ -34,34 +34,64 @@ if (isset(PROXIMO_STATUS[$c['status']])) {
 $titulo = 'Chamado #' . $c['id'];
 require __DIR__ . '/../../templates/header.php';
 ?>
-<section class="caixa">
-  <h1>#<?= e((string) $c['id']) ?> — <?= e($c['titulo']) ?></h1>
-<?php if ($erro): ?><div class="aviso aviso-erro" role="alert"><?= e($erro) ?></div><?php endif; ?>
-  <p>
-    <span class="tag <?= e($c['status']) ?>"><?= e(STATUS[$c['status']]) ?></span>
-    <span class="tag <?= e($c['prioridade']) ?>">Prioridade: <?= e(PRIORIDADES[$c['prioridade']]) ?></span>
-    <span class="tag">Categoria: <?= e(CATEGORIAS[$c['categoria']]) ?></span>
-  </p>
-  <p>Autor: <strong><?= e($c['autor']) ?></strong> (<?= e($c['autor_email']) ?>) · aberto em <?= e(date('d/m/Y H:i', strtotime($c['created_at']))) ?></p>
-  <h2>Descrição</h2>
-  <p class="texto"><?= e($c['descricao']) ?></p>
+<a class="voltar" href="/admin/chamados.php"><?= icone('voltar', 16) ?> Todos os chamados</a>
+<?= topo_pagina('#' . $c['id'] . ' — ' . $c['titulo'], 'Aberto em ' . date('d/m/Y H:i', strtotime($c['created_at']))) ?>
+<?php if ($erro): ?><div class="aviso aviso-erro" role="alert"><?= icone('alerta') ?><span><?= e($erro) ?></span></div><?php endif; ?>
 
-  <h2>Atendimento</h2>
-  <form method="post" action="/admin/chamado.php?id=<?= e((string) $c['id']) ?>" novalidate>
-    <?= csrf_campo() ?>
-    <label for="status">Status</label>
-    <select id="status" name="status">
-<?php foreach ($opcoes as $k): ?>
-      <option value="<?= e($k) ?>"<?= $k === $c['status'] ? ' selected' : '' ?>><?= e(STATUS[$k]) ?></option>
-<?php endforeach; ?>
-    </select>
-    <label for="resposta">Resposta ao funcionário</label>
-    <textarea id="resposta" name="resposta" maxlength="5000"><?= e($_SERVER['REQUEST_METHOD'] === 'POST' ? campo('resposta') : (string) $c['resposta']) ?></textarea>
-    <div class="acoes">
-      <button class="btn" type="submit">Salvar</button>
-      <a class="btn perigo" href="/admin/excluir.php?id=<?= e((string) $c['id']) ?>">Excluir chamado</a>
-      <a href="/admin/chamados.php">Voltar à lista</a>
+<div class="card"><div class="card-corpo">
+  <?php $status = $c['status']; require __DIR__ . '/../../templates/stepper.php'; ?>
+</div></div>
+
+<div class="detalhe">
+  <div>
+    <div class="card">
+      <div class="card-topo"><h2><?= icone('prancheta', 18) ?> Descrição do problema</h2></div>
+      <div class="card-corpo"><p class="texto"><?= e($c['descricao']) ?></p></div>
     </div>
-  </form>
-</section>
+
+    <div class="card destaque">
+      <div class="card-topo"><h2><?= icone('ferramenta', 18) ?> Atendimento</h2></div>
+      <div class="card-corpo">
+        <form method="post" action="/admin/chamado.php?id=<?= e((string) $c['id']) ?>" novalidate>
+          <?= csrf_campo() ?>
+          <label for="status">Status</label>
+          <select id="status" name="status">
+<?php foreach ($opcoes as $k): ?>
+            <option value="<?= e($k) ?>"<?= $k === $c['status'] ? ' selected' : '' ?>><?= e(STATUS[$k]) ?></option>
+<?php endforeach; ?>
+          </select>
+          <p class="dica">O fluxo avança um passo por vez: Pendente → Em atendimento → Resolvido.</p>
+          <label for="resposta">Resposta ao funcionário</label>
+          <textarea id="resposta" name="resposta" maxlength="5000" placeholder="Escreva a resposta que o funcionário vai ver no chamado."><?= e($_SERVER['REQUEST_METHOD'] === 'POST' ? campo('resposta') : (string) $c['resposta']) ?></textarea>
+          <div class="acoes">
+            <button class="btn" type="submit"><?= icone('check', 16) ?> Salvar atendimento</button>
+            <a class="btn btn-claro" href="/admin/chamados.php">Voltar à lista</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-topo"><h2>Informações</h2></div>
+      <div class="card-corpo">
+        <dl class="meta">
+          <div><dt>Autor</dt><dd><?= e($c['autor']) ?><br><span class="suave"><?= e($c['autor_email']) ?></span></dd></div>
+          <div><dt>Status</dt><dd><?= tag_status($c['status']) ?></dd></div>
+          <div><dt>Prioridade</dt><dd><?= tag_prioridade($c['prioridade']) ?></dd></div>
+          <div><dt>Categoria</dt><dd><?= e(CATEGORIAS[$c['categoria']]) ?></dd></div>
+          <div><dt>Última atualização</dt><dd><?= e(date('d/m/Y H:i', strtotime($c['updated_at']))) ?></dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="card perigo">
+      <div class="card-topo"><h2><?= icone('alerta', 18) ?> Zona de perigo</h2></div>
+      <div class="card-corpo">
+        <p class="nota">Excluir apaga o chamado definitivamente, em qualquer status.</p>
+        <div class="acoes"><a class="btn btn-perigo" href="/admin/excluir.php?id=<?= e((string) $c['id']) ?>"><?= icone('lixeira', 16) ?> Excluir chamado</a></div>
+      </div>
+    </div>
+  </div>
+</div>
 <?php require __DIR__ . '/../../templates/footer.php'; ?>

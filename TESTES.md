@@ -6,7 +6,7 @@
 
 ## Resultado geral
 
-**275 verificações automatizadas: 275 aprovadas, 0 reprovadas.**
+**290 verificações automatizadas por HTTP/SQL: 290 aprovadas, 0 reprovadas.** E mais **16 verificações em navegador real** (Chrome): todas aprovadas.
 **Checklist da atividade: 12 aprovados / 0 reprovados / 0 não testados (12 testes).**
 
 ## Checklist de auditoria (seção 8 da atividade)
@@ -21,7 +21,7 @@
 | 6 | Acesso administrativo indevido | Carlos em `/admin/chamados.php`, `/admin/chamado.php`, `/admin/excluir.php`, `/admin/auditoria.php` (GET) e POST com token válido | Negado | ✅ **Aprovado** — `403`; chamado não alterado nem excluído; tentativas aparecem na auditoria (12) |
 | 7 | Manipulação de status | Carlos edita enviando `status=resolvido`; cria chamado com `status`, `user_id` e `resposta` forjados; `POST /admin/chamado.php` como funcionário | Rejeitado pelo servidor | ✅ **Aprovado** — campo ignorado, chamado nasce `pendente` e do usuário da sessão; rota admin → `403` (11) |
 | 8 | SQL Injection | `' OR '1'='1` em e-mail/senha do login; `'); DROP TABLE tickets; --` em título/descrição; `' OR 1=1 --`, `%`, `_`, `UNION SELECT` na busca; filtros e e-mail de cadastro | Tratado como dado | ✅ **Aprovado** — login recusado; payload gravado como **texto**; tabelas intactas; busca com `%`/`_` é literal (16) |
-| 9 | XSS | `<script>`, `"><img onerror>`, `<svg onload>` em título/descrição, resposta do admin e nome de usuário; e-mail refletido no login | Não executa | ✅ **Aprovado** — saída escapada (`&lt;script&gt;`) em painel, lista, detalhe e telas do admin; CSP `script-src 'none'` presente (20) |
+| 9 | XSS | `<script>`, `"><img onerror>`, `<svg onload>` em título/descrição, resposta do admin e nome de usuário; e-mail refletido no login | Não executa | ✅ **Aprovado** — saída escapada (`&lt;script&gt;`) em painel, lista, detalhe e telas do admin; CSP sem `unsafe-inline`/`unsafe-eval`, nenhum `<script>` embutido, e **nenhum `alert()` dispara no Chrome** (28) |
 | 10 | CSRF | `POST` sem token e com token errado em criar/editar/excluir/logout/login/cadastro e nas ações do admin; token de **outra** sessão | Rejeitado | ✅ **Aprovado** — `403` e nada alterado; `GET /logout.php` → `405`; `GET` de exclusão só mostra confirmação (21) |
 | 11 | Restrição de edição | Carlos tenta editar/excluir os chamados 2 (em atendimento) e 3 (resolvido), por GET e POST; e um chamado que o admin acabou de pôr em atendimento | Rejeitado | ✅ **Aprovado** — `403`; dados intactos; chamado pendente edita e exclui normalmente (21) |
 | 12 | Encerramento da sessão | Logout (`POST` + token), depois reutilizar o **ID de sessão antigo** em `GET` e `POST` | Pedir login de novo | ✅ **Aprovado** — `303` para o login; o ID antigo deixa de valer no servidor (8) |
@@ -50,8 +50,17 @@
 
 ## O que NÃO foi testado (limites honestos)
 
-- **Navegador real:** nada foi aberto em Chrome/Firefox; layout e usabilidade não foram avaliados. O guia de teste manual está no `README.md` (≈ 2 min).
+- **Navegador:** os fluxos principais foram testados em **Chrome** (`tests/e2e_navegador.py`, 16 verificações: botão do olho, criar/editar/excluir pela lista, XSS sem `alert()`, atendimento do admin, logout + voltar) e o visual foi conferido em capturas de tela (desktop e celular). **Não** foram testados Safari, Firefox nem Edge. Usabilidade real com pessoas não foi avaliada.
 - **MySQL 8 / XAMPP:** testado em MariaDB 10.11. O SQL é padrão (`CHECK` exige MySQL ≥ 8.0.16 ou MariaDB ≥ 10.2).
 - **HTTPS** (flag `Secure` do cookie), **proxy reverso**, **carga** e **concorrência real** (a atomicidade das regras foi garantida no desenho do SQL, mas não estressada).
 - **Ferramentas de terceiros** (OWASP ZAP, sqlmap): não executadas.
 - Os testes automatizados não substituem a **demonstração ao vivo**: repita pelo menos os testes 1, 4, 6, 7 e 12 no navegador antes de apresentar.
+
+## Atualização: redesign e botões na lista (30/11/2026, à noite)
+
+Depois da primeira versão, o aluno relatou que não conseguia excluir três chamados, pediu botão de mostrar senha e um visual melhor. Registro do que foi verificado:
+
+- **"Não consigo excluir":** reproduzido em Chrome real — criar e excluir um chamado **pendente** funciona. Pela regra RF04, funcionário só edita/exclui chamado **pendente**; chamados em atendimento ou resolvidos só podem ser consultados, e **só o administrador** muda status/fecha. O botão de excluir existia apenas dentro da página do chamado; agora Editar/Excluir também aparecem na lista (só nas linhas pendentes), e a página explica a regra. Não foi possível ver a tela do aluno; se ainda falhar em chamado pendente, enviar print do erro.
+- **Botão de mostrar/ocultar senha:** exigiu JavaScript. A CSP passou de `script-src 'none'` para `script-src 'self'` (só `/js/app.js`; scripts embutidos continuam bloqueados). Testes de CSP, de ausência de `<script>` embutido e de XSS foram reescritos/reexecutados — todos passam. Documentado em `SEGURANCA.md` (seção 4).
+- **Achado do teste em navegador:** o botão "Sair" do menu é o primeiro botão `submit` da página — meu primeiro script de teste clicou nele por engano. Não é falha do sistema, mas a causa de 1 falso alarme no teste (seletor corrigido para `main form button`).
+- **PHP:** o aluno roda PHP 8.5 (XAMPP); os testes aqui são em PHP 8.3.6. Nenhum aviso (Warning/Deprecated) apareceu no log do servidor em 8.3.

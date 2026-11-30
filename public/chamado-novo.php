@@ -20,9 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $titulo = 'Novo chamado';
 require __DIR__ . '/../templates/header.php';
+echo topo_pagina('Abrir chamado', 'Descreva o problema. Ele começa como Pendente e a equipe de suporte vai atender.');
 ?>
-<section class="caixa">
-  <h1>Abrir chamado</h1>
+<div class="card destaque"><div class="card-corpo">
 <?php $acao = '/chamado-novo.php'; $botao = 'Abrir chamado'; require __DIR__ . '/../templates/form-chamado.php'; ?>
-</section>
+</div></div>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

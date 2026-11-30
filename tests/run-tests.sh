@@ -236,9 +236,17 @@ login $J xss@empresa.test SenhaSegura1 >/dev/null
 lacks "nome do usuário escapado no cabeçalho" "$(body $J /index.php)" '<b onmouseover'
 lacks "e-mail refletido no formulário de login é escapado" "$(curl -s --data-urlencode "csrf=$(tok $TMP/z /login.php)" -b $TMP/z -c $TMP/z --data-urlencode 'email="><script>alert(7)</script>' -d 'senha=x' $B/login.php)" '"><script>alert(7)'
 CSP=$(curl -sI $B/login.php | tr -d '\r' | grep -i '^content-security-policy')
-contains "CSP bloqueia scripts (script-src 'none')" "$CSP" "script-src 'none'"
+contains "CSP só aceita scripts do próprio site (script-src 'self')" "$CSP" "script-src 'self'"
 contains "CSP restringe default-src a 'self'" "$CSP" "default-src 'self'"
-check "nenhuma página carrega <script>" "$(for p in /login.php /register.php; do curl -s $B$p; done | grep -ci '<script')" "0"
+lacks "CSP não libera scripts/estilos embutidos (sem 'unsafe-inline')" "$CSP" "unsafe-inline"
+lacks "CSP não libera eval (sem 'unsafe-eval')" "$CSP" "unsafe-eval"
+check "nenhuma página tem <script> embutido (todo script tem src=)" "$(for p in /login.php /register.php; do curl -s $B$p; done | grep -o '<script[^>]*>' | grep -vc 'src="/js/app.js"')" "0"
+check "nenhuma página usa atributo style= ou onclick= (bloqueados pela CSP)" "$(for p in /login.php /register.php; do curl -s $B$p; done | grep -ciE ' style=| on[a-z]+=')" "0"
+check "/js/app.js é servido (200)" "$(anon /js/app.js)" "200"
+check "o único JavaScript não usa eval/innerHTML/document.write" "$(curl -s $B/js/app.js | grep -ciE 'eval\(|innerHTML|document\.write|new Function')" "0"
+check "login tem botão mostrar/ocultar senha" "$(curl -s $B/login.php | grep -c 'class="ver-senha" data-alvo="senha"')" "1"
+check "cadastro tem botão mostrar/ocultar nos 2 campos de senha" "$(curl -s $B/register.php | grep -o 'class="ver-senha"' | wc -l)" "2"
+check "campo de senha continua type=password por padrão (sem JS)" "$(curl -s $B/login.php | grep -c 'type="password" id="senha"')" "1"
 
 # ------------------------------------------------------------------ A10
 sec A10 "CSRF"
@@ -411,6 +419,16 @@ check "filtro prioridade=alta funciona" "$(linhas "$(body $M '/chamados.php?prio
 check "filtro inválido é ignorado (200)" "$(code $M '/chamados.php?status=xyz&prioridade=%27')" "200"
 check "admin busca por nome do autor (Mariana)" "$(body $R '/admin/chamados.php?q=Mariana' | grep -c 'href="/admin/chamado.php?id=')" "10"
 check "admin vê chamados de todos (total da lista = total do banco)" "$(body $R /admin/chamados.php | grep -o '[0-9]* chamado(s) encontrado' | grep -o '^[0-9]*')" "$(total)"
+
+sec E06b "Botões Editar/Excluir na lista (conveniência — o servidor confere de novo)"
+LC=$(body $C /chamados.php)
+check "chamado pendente (1) mostra Editar e Excluir" "$(grep -c -e 'href="/chamado-editar.php?id=1"' -e 'href="/chamado-excluir.php?id=1"' <<<"$LC")" "2"
+check "chamado em atendimento (2) NÃO mostra Editar/Excluir" "$(grep -c -e 'chamado-editar.php?id=2"' -e 'chamado-excluir.php?id=2"' <<<"$LC")" "0"
+check "chamado resolvido (3) NÃO mostra Editar/Excluir" "$(grep -c -e 'chamado-editar.php?id=3"' -e 'chamado-excluir.php?id=3"' <<<"$LC")" "0"
+check "chamado não pendente mostra 'somente consulta'" "$(grep -c 'somente consulta' <<<"$LC")" "$(q "SELECT COUNT(*) FROM tickets WHERE user_id=2 AND status<>'pendente'")"
+check "admin: lista tem botão Excluir em cada linha da página" "$(body $R /admin/chamados.php | grep -c 'href="/admin/excluir.php?id=')" "10"
+check "detalhe do chamado explica a regra ao funcionário" "$(body $C /chamado.php?id=2 | grep -c 'Quem altera o status e responde é o administrador')" "1"
+check "detalhe mostra a linha do tempo de status" "$(body $C /chamado.php?id=2 | grep -c 'class="stepper"')" "1"
 
 sec E07 "Auditoria"
 check "admin acessa /admin/auditoria.php -> 200" "$(code $R /admin/auditoria.php)" "200"

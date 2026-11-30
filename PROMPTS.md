@@ -39,9 +39,16 @@ _(acrescente aqui, se houver)_
 | Mensagens de login | Considerado distinguir "conta bloqueada" de "senha errada" (mais amigável) | Mensagem única, para não revelar quais e-mails existem |
 | Conta bloqueada (achado F1) | Ramo do bloqueio saía sem calcular hash (mais rápido) | `password_verify` com hash falso para igualar o tempo; teste de regressão |
 | `session.gc_maxlifetime` | Padrão do PHP (24 min) menor que o limite de 30 min | Alinhado ao limite de inatividade |
-| Segurança vs. conveniência | Considerado carregar Bootstrap por CDN | Descartado: CSS próprio permite CSP `default-src 'self'` e `script-src 'none'` |
+| Segurança vs. conveniência | Considerado carregar Bootstrap por CDN | Descartado: CSS próprio permite CSP `default-src 'self'` (sem CDN) |
+| Botão de mostrar senha (pedido do aluno) | CSP `script-src 'none'` não permite JavaScript | Trade-off: `script-src 'self'` com um único arquivo `/js/app.js`; scripts embutidos seguem bloqueados; testes ajustados e risco documentado em `SEGURANCA.md` |
+| Truque CSS para mostrar senha | Considerado trocar `type=password` por `type=text` + `-webkit-text-security` (sem JS) | Descartado: não funciona em todos os navegadores e prejudica gerenciadores de senha |
 
 ## 5. Limites do uso de IA neste projeto
 
 - A IA afirmar que o código é seguro **não** vale: o que vale são os testes (`TESTES.md`) — e mesmo eles só cobrem o que foi testado (veja "O que NÃO foi testado").
 - Toda a documentação foi escrita refletindo o que foi implementado e executado; riscos conhecidos e não corrigidos estão listados em `SEGURANCA.md` (seção 4).
+
+## 6. Pedidos posteriores do aluno (30/11/2026)
+
+Prompt (resumo, nas palavras do aluno): *"não consigo excluir 3 pedidos abertos; quero botão de mostrar senha na tela de login; deixa o front-end mais bonito, paleta preto, branco e vermelho, e setorize mais as coisas"*.
+Resultado: investigação do "excluir" em Chrome real (funciona para pendentes; regra RF04 explicada na tela), botões Editar/Excluir na lista, botão do olho, novo tema com menu lateral, cartões, linha do tempo de status e telas de login/cadastro em dois painéis; testes atualizados e teste de navegador (`tests/e2e_navegador.py`).

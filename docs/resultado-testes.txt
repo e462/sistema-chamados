@@ -141,9 +141,17 @@ Preparando: recriando o banco e subindo os servidores PHP de teste...
   ok   resposta do admin escapada p/ o funcionário
   ok   nome do usuário escapado no cabeçalho
   ok   e-mail refletido no formulário de login é escapado
-  ok   CSP bloqueia scripts (script-src 'none')
+  ok   CSP só aceita scripts do próprio site (script-src 'self')
   ok   CSP restringe default-src a 'self'
-  ok   nenhuma página carrega <script>
+  ok   CSP não libera scripts/estilos embutidos (sem 'unsafe-inline')
+  ok   CSP não libera eval (sem 'unsafe-eval')
+  ok   nenhuma página tem <script> embutido (todo script tem src=)
+  ok   nenhuma página usa atributo style= ou onclick= (bloqueados pela CSP)
+  ok   /js/app.js é servido (200)
+  ok   o único JavaScript não usa eval/innerHTML/document.write
+  ok   login tem botão mostrar/ocultar senha
+  ok   cadastro tem botão mostrar/ocultar nos 2 campos de senha
+  ok   campo de senha continua type=password por padrão (sem JS)
 
 == A10 — CSRF
   ok   POST /chamado-novo.php sem token -> 403
@@ -258,7 +266,7 @@ Preparando: recriando o banco e subindo os servidores PHP de teste...
   ok   após 5 falhas, a conta fica bloqueada (locked_until preenchido)
   ok   senha CORRETA durante o bloqueio -> 401
   ok   bloqueio registrado na auditoria
-  ok   conta bloqueada NÃO responde mais rápido que e-mail inexistente (sem vazamento por tempo: 0.063083 s x 0.062314 s)
+  ok   conta bloqueada NÃO responde mais rápido que e-mail inexistente (sem vazamento por tempo: 0.063543 s x 0.064205 s)
   ok   outra conta não é afetada
   ok   passado o prazo, login correto funciona (303)
   ok   ...e zera o contador/bloqueio
@@ -281,6 +289,15 @@ Preparando: recriando o banco e subindo os servidores PHP de teste...
   ok   filtro inválido é ignorado (200)
   ok   admin busca por nome do autor (Mariana)
   ok   admin vê chamados de todos (total da lista = total do banco)
+
+== E06b — Botões Editar/Excluir na lista (conveniência — o servidor confere de novo)
+  ok   chamado pendente (1) mostra Editar e Excluir
+  ok   chamado em atendimento (2) NÃO mostra Editar/Excluir
+  ok   chamado resolvido (3) NÃO mostra Editar/Excluir
+  ok   chamado não pendente mostra 'somente consulta'
+  ok   admin: lista tem botão Excluir em cada linha da página
+  ok   detalhe do chamado explica a regra ao funcionário
+  ok   detalhe mostra a linha do tempo de status
 
 == E07 — Auditoria
   ok   admin acessa /admin/auditoria.php -> 200
@@ -328,9 +345,9 @@ Preparando: recriando o banco e subindo os servidores PHP de teste...
   A06  APROVADO  (12 verificações ok, 0 falharam)
   A07  APROVADO  (11 verificações ok, 0 falharam)
   A08  APROVADO  (16 verificações ok, 0 falharam)
-  A09  APROVADO  (20 verificações ok, 0 falharam)
+  A09  APROVADO  (28 verificações ok, 0 falharam)
   A10  APROVADO  (21 verificações ok, 0 falharam)
   A11  APROVADO  (21 verificações ok, 0 falharam)
   A12  APROVADO  (8 verificações ok, 0 falharam)
 =====================================================================================
-TOTAL: 275 verificações passaram, 0 falharam.
+TOTAL: 290 verificações passaram, 0 falharam.
