@@ -105,10 +105,12 @@ p { margin: 0 0 .8rem; }
 .stat { background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); padding: 1.15rem 1.3rem 1.15rem 1.5rem; display: flex; align-items: center; gap: 1rem; position: relative; overflow: hidden; }
 .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #c9c9d1; }
 .stat-pendente::before { background: var(--vermelho); }
-.stat-em_atendimento::before { background: var(--preto); }
+.stat-em_atendimento::before { background: #f2b705; }
+.stat-resolvido::before { background: #1f9d4d; }
 .stat .stat-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--fundo); color: var(--preto); }
 .stat-pendente .stat-ico { background: var(--vermelho-claro); color: var(--vermelho); }
-.stat-em_atendimento .stat-ico { background: var(--preto); color: #fff; }
+.stat-em_atendimento .stat-ico { background: #ffeaa0; color: #6b4e00; }
+.stat-resolvido .stat-ico { background: #dff5e5; color: #13692c; }
 .stat .n { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
 .stat .rot { color: var(--suave); font-weight: 600; font-size: .85rem; margin-top: .2rem; }
 
@@ -167,12 +169,14 @@ input.invalido, select.invalido, textarea.invalido { border-color: var(--vermelh
 /* ============================ etiquetas ============================ */
 .tag { display: inline-flex; align-items: center; gap: .4rem; padding: .18rem .65rem; border-radius: 999px; font-size: .76rem; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
 .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.tag-pendente { background: var(--vermelho-claro); color: var(--vermelho-esc); border-color: #f4c3c5; }
-.tag-em_atendimento { background: var(--preto); color: #fff; }
-.tag-resolvido { background: #f1f1f3; color: #3c3c44; border-color: #d6d6dc; }
-.tag-prio-alta { background: var(--vermelho); color: #fff; }
-.tag-prio-media { background: #fff; color: var(--texto); border-color: #b9b9c3; }
-.tag-prio-baixa { background: #f1f1f3; color: var(--suave); border-color: #e1e1e6; }
+/* STATUS: pendente = vermelho · em atendimento = amarelo · resolvido = verde */
+.tag-pendente { background: #fdecec; color: #b81b21; border-color: #f4b8bb; }
+.tag-em_atendimento { background: #ffeaa0; color: #6b4e00; border-color: #efc94a; }
+.tag-resolvido { background: #dff5e5; color: #13692c; border-color: #a9dcb8; }
+/* PRIORIDADE: alta = vermelho forte · média = laranja · baixa = amarelo claro */
+.tag-prio-alta { background: #d9141c; color: #fff; border-color: #d9141c; }
+.tag-prio-media { background: #ffe3cc; color: #9a4300; border-color: #f6b982; }
+.tag-prio-baixa { background: #fff9d1; color: #756200; border-color: #ece07f; }
 .tag-neutra::before { display: none; }
 .tag-neutra { background: #f1f1f3; color: #3c3c44; border-color: #e1e1e6; }
 
@@ -186,7 +190,8 @@ tbody tr:hover { background: #fafafb; }
 td.id { color: var(--suave); font-weight: 700; width: 1%; }
 td a.titulo { color: var(--texto); font-weight: 700; text-decoration: none; }
 td a.titulo:hover { color: var(--vermelho); }
-.acoes-linha { display: flex; gap: .4rem; justify-content: flex-end; flex-wrap: wrap; }
+.acoes-linha { display: flex; gap: .4rem; justify-content: flex-end; flex-wrap: nowrap; }
+td.suave { white-space: nowrap; }
 .vazio { text-align: center; color: var(--suave); padding: 2.2rem 1rem; }
 .vazio .ico { color: #c4c4cc; display: block; margin: 0 auto .6rem; }
 .filtros { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: .8rem; align-items: end; padding: 1.1rem 1.3rem; border-bottom: 1px solid var(--linha); background: #fafafb; }
