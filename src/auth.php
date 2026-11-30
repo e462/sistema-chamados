@@ -90,6 +90,9 @@ function tentar_login(string $email, string $senha): ?string
         return MSG_LOGIN_FALHOU;
     }
     if ((int) $u['bloqueado'] === 1) {
+        // Achado da auditoria: sem esta linha a conta bloqueada respondia em ~2 ms contra ~60 ms das demais,
+        // e a diferença de tempo revelava quais e-mails existem e estão bloqueados.
+        password_verify($senha, HASH_FALSO);
         auditar((int) $u['id'], 'login_bloqueado', 'tentativa durante o bloqueio');
         return MSG_LOGIN_FALHOU;
     }

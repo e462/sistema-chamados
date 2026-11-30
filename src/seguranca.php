@@ -46,6 +46,9 @@ function iniciar_sessao(): void
     ini_set('session.use_only_cookies', '1');     // ID nunca vai na URL
     ini_set('session.use_trans_sid', '0');
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    // O coletor de lixo do PHP apaga sessões paradas por gc_maxlifetime (padrão 24 min): alinhado ao limite de inatividade.
+    $limite = (int) (env('SESSAO_INATIVIDADE', (string) SESSAO_INATIVIDADE_PADRAO));
+    ini_set('session.gc_maxlifetime', (string) max($limite, 60));
     session_name('CHAMADOSID');
     session_set_cookie_params([
         'lifetime' => 0,          // cookie some ao fechar o navegador
@@ -57,7 +60,6 @@ function iniciar_sessao(): void
     session_start();
 
     // Expiração por inatividade (desafio adicional).
-    $limite = (int) (env('SESSAO_INATIVIDADE', (string) SESSAO_INATIVIDADE_PADRAO));
     if (isset($_SESSION['uid'])) {
         $agora = time();
         if ($agora - (int) ($_SESSION['ultimo_acesso'] ?? 0) > $limite) {
