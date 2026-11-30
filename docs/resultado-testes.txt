@@ -1,0 +1,336 @@
+Preparando: recriando o banco e subindo os servidores PHP de teste...
+
+== A01 — Acesso sem autenticação
+  ok   GET /index.php sem login -> 303
+  ok   GET /chamados.php sem login -> 303
+  ok   GET /chamado.php?id=1 sem login -> 303
+  ok   GET /chamado-novo.php sem login -> 303
+  ok   GET /chamado-editar.php?id=1 sem login -> 303
+  ok   GET /chamado-excluir.php?id=1 sem login -> 303
+  ok   GET /admin/chamados.php sem login -> 303
+  ok   GET /admin/chamado.php?id=1 sem login -> 303
+  ok   GET /admin/excluir.php?id=1 sem login -> 303
+  ok   GET /admin/auditoria.php sem login -> 303
+  ok   redireciona para /login.php
+  ok   POST /chamado-novo.php sem login -> 303
+  ok   nada foi gravado
+  ok   página privada não vaza conteúdo sem login
+
+== A02 — Credenciais inválidas
+  ok   senha errada -> 401
+  ok   sem sessão após falha: /index.php -> 303
+  ok   e-mail inexistente -> 401
+  ok   mesma mensagem para e-mail existente e inexistente
+  ok   campos vazios -> 401
+  ok   senha como array -> sem erro 500
+  ok   senha correta -> 303
+  ok   usuário já logado em /login.php é redirecionado
+
+== A03 — Armazenamento de senhas
+  ok   nenhuma senha fora do formato bcrypt
+  ok   senha de demonstração não aparece em nenhuma coluna
+  ok   hashes têm 60 caracteres
+  ok   mesma senha, hashes diferentes (salt)
+  ok   novo cadastro grava hash bcrypt
+  ok   novo cadastro não grava a senha em texto
+  ok   audit_log não contém senhas
+
+== A04 — IDOR — acessar registros de terceiros
+  ok   Carlos GET /chamado.php?id=4 (da Mariana) -> 404
+  ok   Carlos GET /chamado-editar.php?id=4 -> 404
+  ok   Carlos GET /chamado-excluir.php?id=4 -> 404
+  ok   Carlos GET /chamado.php?id=5 (da Mariana) -> 404
+  ok   Carlos GET /chamado-editar.php?id=5 -> 404
+  ok   Carlos GET /chamado-excluir.php?id=5 -> 404
+  ok   Carlos GET /chamado.php?id=6 (da Mariana) -> 404
+  ok   Carlos GET /chamado-editar.php?id=6 -> 404
+  ok   Carlos GET /chamado-excluir.php?id=6 -> 404
+  ok   conteúdo do chamado da Mariana não vaza
+  ok   Carlos POST editar chamado 4 -> 404
+  ok   Carlos POST excluir chamado 6 -> 404
+  ok   chamado 4 não foi alterado
+  ok   chamado 6 continua existindo
+  ok   Mariana GET chamado 1 (do Carlos) -> 404
+  ok   id inexistente tem a MESMA resposta (404)
+  ok   id inválido '0' -> 404
+  ok   id inválido '-1' -> 404
+  ok   id inválido 'abc' -> 404
+  ok   id inválido '1%20OR%201=1' -> 404
+  ok   id inválido '1;DROP%20TABLE%20tickets' -> 404
+  ok   id inválido '99999999999' -> 404
+  ok   id inválido '4294967296' -> 404
+  ok   id inválido '1.5' -> 404
+  ok   id inválido '' -> 404
+  ok   id inválido '1%00' -> 404
+  ok   id duplicado id[]=1 -> 404
+  ok   lista do Carlos não mostra chamados da Mariana
+  ok   busca do Carlos por termo da Mariana: 0 resultados
+
+== A05 — Escalonamento de privilégios
+  ok   cadastro com 'perfil=administrador' -> perfil continua funcionario
+  ok   cadastro com 'perfil=admin' -> perfil continua funcionario
+  ok   cadastro com 'role=administrador' -> perfil continua funcionario
+  ok   cadastro com 'is_admin=1' -> perfil continua funcionario
+  ok   cadastro com 'perfil[]=administrador' -> perfil continua funcionario
+  ok   usuário que tentou virar admin: /admin/chamados.php -> 403
+  ok   ...e /admin/auditoria.php -> 403
+  ok   POST /register.php logado não altera nada (redireciona)
+  ok   único administrador continua sendo o Roberto
+  ok   funcionário não altera nada via POST /admin/* com perfil=administrador
+
+== A06 — Acesso administrativo indevido
+  ok   Carlos GET /admin/chamados.php -> 403
+  ok   Carlos GET /admin/chamado.php?id=1 -> 403
+  ok   Carlos GET /admin/excluir.php?id=1 -> 403
+  ok   Carlos GET /admin/auditoria.php -> 403
+  ok   Carlos POST /admin/chamado.php (token válido) -> 403
+  ok   chamado 1 continua pendente e sem resposta
+  ok   Carlos POST /admin/excluir.php (token válido) -> 403
+  ok   chamado 1 continua existindo
+  ok   Carlos não vê o painel do admin: contadores só dele
+  ok   Roberto (admin) acessa /admin/chamados.php -> 200
+  ok   Roberto GET /chamados.php (área do funcionário) -> 403
+  ok   tentativas negadas ficam na auditoria
+
+== A07 — Manipulação de status
+  ok   chamado nasce pendente
+  ok   Carlos edita enviando status=resolvido -> processa (303)
+  ok   ...mas o campo status foi ignorado
+  ok   ...e a resposta não foi gravada
+  ok   criação com status/user_id/resposta forjados: nasce pendente
+  ok   ...pertence ao Carlos (id 2), não ao 3
+  ok   ...sem resposta
+  ok   Carlos POST /admin/chamado.php status=resolvido -> 403
+  ok   status do chamado segue pendente
+  ok   Mariana tentando mudar status do chamado do Carlos -> 403
+  ok   formulário do funcionário não oferece campo de status
+
+== A08 — SQL Injection
+  ok   login com ' OR '1'='1 no e-mail -> 401
+  ok   login com ' OR '1'='1' -- no e-mail -> 401
+  ok   login com senha ' OR '1'='1 -> 401
+  ok   login com admin'-- -> 401
+  ok   sem sessão após as injeções
+  ok   título com SQL é gravado como TEXTO
+  ok   tabela tickets continua existindo
+  ok   tabela users intacta (3 do seed + cadastros dos testes)
+  ok   busca ' OR 1=1 -- retorna 0 (não todos)
+  ok   busca %' OR '%'=' retorna 0
+  ok   busca '%' é literal (não vira curinga) -> 0
+  ok   busca '_' é literal -> 0
+  ok   busca normal funciona (Impressora -> 1)
+  ok   status=pendente' OR '1'='1 é descartado, lista normal
+  ok   admin: busca com injeção -> 0
+  ok   e-mail de cadastro com SQL é rejeitado (422)
+
+== A09 — Cross-Site Scripting (XSS)
+  ok   /chamado.php?id=11: <script> não é emitido cru
+  ok   /chamado.php?id=11: <img onerror> não é emitido cru
+  ok   /chamado.php?id=11: <svg onload> não é emitido cru
+  ok   /chamados.php: <script> não é emitido cru
+  ok   /chamados.php: <img onerror> não é emitido cru
+  ok   /chamados.php: <svg onload> não é emitido cru
+  ok   /index.php: <script> não é emitido cru
+  ok   /index.php: <img onerror> não é emitido cru
+  ok   /index.php: <svg onload> não é emitido cru
+  ok   título aparece ESCAPADO
+  ok   aspas escapadas na descrição
+  ok   visão do ADMIN também escapa (script)
+  ok   visão do ADMIN mostra o texto escapado
+  ok   lista do ADMIN escapa
+  ok   resposta do admin escapada p/ o funcionário
+  ok   nome do usuário escapado no cabeçalho
+  ok   e-mail refletido no formulário de login é escapado
+  ok   CSP bloqueia scripts (script-src 'none')
+  ok   CSP restringe default-src a 'self'
+  ok   nenhuma página carrega <script>
+
+== A10 — CSRF
+  ok   POST /chamado-novo.php sem token -> 403
+  ok   POST /chamado-novo.php com token errado -> 403
+  ok   nenhum chamado criado
+  ok   POST editar sem token -> 403
+  ok   ...chamado não mudou
+  ok   POST excluir sem token -> 403
+  ok   ...chamado continua existindo
+  ok   POST /admin/chamado.php (admin) sem token -> 403
+  ok   POST /admin/excluir.php (admin) sem token -> 403
+  ok   ...status e existência intactos
+  ok   POST /admin/chamado.php com token errado -> 403
+  ok   POST /logout.php sem token -> 403 (sessão continua)
+  ok   ...Carlos continua logado
+  ok   GET /logout.php -> 405 (logout não é um link)
+  ok   login sem token -> 403
+  ok   cadastro sem token -> 403
+  ok   ...nenhum usuário criado
+  ok   token de OUTRA sessão não vale (Mariana usa token do Carlos) -> 403
+  ok   GET /chamado-excluir.php?id=12 NÃO exclui (só mostra confirmação)
+  ok   ...chamado continua existindo
+  ok   token CSRF é renovado no login
+
+== A11 — Restrição de edição (chamado em atendimento/resolvido)
+  ok   chamado 2 (em_atendimento): GET editar -> 403
+  ok   chamado 2 (em_atendimento): POST editar -> 403
+  ok   chamado 2 (em_atendimento): GET excluir -> 403
+  ok   chamado 2 (em_atendimento): POST excluir -> 403
+  ok   chamado 2 continua igual e existente
+  ok   chamado 2: página só de consulta (sem botão Editar)
+  ok   chamado 3 (resolvido): GET editar -> 403
+  ok   chamado 3 (resolvido): POST editar -> 403
+  ok   chamado 3 (resolvido): GET excluir -> 403
+  ok   chamado 3 (resolvido): POST excluir -> 403
+  ok   chamado 3 continua igual e existente
+  ok   chamado 3: página só de consulta (sem botão Editar)
+  ok   chamado em atendimento ainda pode ser CONSULTADO
+  ok   funcionário vê a resposta do administrador
+  ok   chamado PENDENTE: editar funciona (303)
+  ok   ...e foi gravado
+  ok   salvar sem mudar nada também funciona (303)
+  ok   após o admin mudar status: Carlos não edita mais (403)
+  ok   ...nem exclui (403)
+  ok   chamado pendente: excluir funciona (303)
+  ok   ...e sumiu do banco
+
+== A12 — Encerramento da sessão
+  ok   logado: /index.php -> 200
+  ok   logout responde redirecionando para o login
+  ok   logout entrega ao navegador um ID NOVO (o autenticado deixa de ser usado)
+  ok   cookie da jar depois do logout -> /index.php -> 303
+  ok   REUSAR o ID de sessão antigo -> 303 (sessão invalidada no servidor)
+  ok   ...e áreas privadas também (/chamados.php)
+  ok   ...e nem um POST com o ID antigo grava algo
+  ok   auditoria registra o logout
+
+== E01 — Fluxo de status (RF04) e resposta do administrador
+  ok   pular pendente -> resolvido é recusado (422)
+  ok   ...status continua pendente
+  ok   status inválido (xyz) -> 422
+  ok   status como array -> 422 sem erro 500
+  ok   pendente -> em_atendimento com resposta (303)
+  ok   ...status gravado
+  ok   funcionário vê a resposta
+  ok   voltar em_atendimento -> pendente é recusado (422)
+  ok   em_atendimento -> resolvido (303)
+  ok   resolvido -> em_atendimento é recusado (422)
+  ok   resposta com mais de 5000 caracteres -> 422
+  ok   estado final
+  ok   admin vê o autor do chamado
+  ok   admin exclui QUALQUER chamado (303)
+  ok   ...removido
+  ok   admin GET chamado inexistente -> 404
+
+== E02 — Painel (RF05) calculado no banco e respeitando o perfil
+  ok   contadores do Carlos = banco (user_id=2)
+  ok   contadores da Mariana = banco (user_id=3)
+  ok   contadores do admin = banco (todos)
+  ok   contador muda ao abrir chamado
+  ok   ...e o da Mariana não
+  ok   painel do admin mostra o AUTOR
+  ok   painel do funcionário não tem coluna Autor
+
+== E03 — Validação no servidor (RS09)
+  ok   título vazio -> 422
+  ok   título só com espaços -> 422
+  ok   título curto (2) -> 422
+  ok   título com 151 caracteres -> 422
+  ok   descrição curta -> 422
+  ok   descrição > 5000 -> 422
+  ok   categoria inválida -> 422
+  ok   prioridade inválida -> 422
+  ok   campos como array -> 422 sem erro 500
+  ok   nenhum chamado inválido foi gravado
+  ok   formulário preenchido é mantido após erro
+  ok   cadastro: nome vazio -> 422
+  ok   cadastro: e-mail inválido -> 422
+  ok   cadastro: senha curta -> 422
+  ok   cadastro: senha sem número -> 422
+  ok   cadastro: senha sem letra -> 422
+  ok   cadastro: confirmação diferente -> 422
+  ok   cadastro: senha com 73 bytes -> 422
+  ok   cadastro: e-mail duplicado -> 422
+  ok   cadastro: e-mail duplicado em MAIÚSCULAS -> 422
+  ok   cadastro: nenhum usuário inválido gravado
+  ok   cadastro válido -> 303
+  ok   e-mail é normalizado para minúsculas
+  ok   login com e-mail em maiúsculas funciona
+
+== E04 — Bloqueio temporário após logins inválidos
+  ok   após 5 falhas, a conta fica bloqueada (locked_until preenchido)
+  ok   senha CORRETA durante o bloqueio -> 401
+  ok   bloqueio registrado na auditoria
+  ok   conta bloqueada NÃO responde mais rápido que e-mail inexistente (sem vazamento por tempo: 0.063083 s x 0.062314 s)
+  ok   outra conta não é afetada
+  ok   passado o prazo, login correto funciona (303)
+  ok   ...e zera o contador/bloqueio
+
+== E05 — Expiração da sessão por inatividade
+  ok   logado no servidor com limite de 2 s: 200
+  ok   após 3 s parado: sessão expirada -> 303 login
+  ok   mensagem de expiração é mostrada
+
+== E06 — Busca, filtros e paginação
+  ok   página 1 tem 10 linhas
+  ok   página 2 tem o resto (5)
+  ok   busca 'Paginacao' página 2 -> 2
+  ok   pagina=abc cai na página 1
+  ok   pagina=9999 -> 200 sem linhas
+  ok   pagina=-1 não gera erro
+  ok   filtro status=resolvido da Mariana -> 0
+  ok   filtro status=em_atendimento da Mariana -> 1
+  ok   filtro prioridade=alta funciona
+  ok   filtro inválido é ignorado (200)
+  ok   admin busca por nome do autor (Mariana)
+  ok   admin vê chamados de todos (total da lista = total do banco)
+
+== E07 — Auditoria
+  ok   admin acessa /admin/auditoria.php -> 200
+  ok   auditoria lista ações (login)
+  ok   funcionário -> 403
+  ok   ações principais registradas
+
+== E08 — Cabeçalhos, cookies e exposição de arquivos
+  ok   X-Frame-Options: DENY
+  ok   X-Content-Type-Options: nosniff
+  ok   Referrer-Policy: no-referrer
+  ok   Cache-Control: no-store
+  ok   sem X-Powered-By
+  ok   cookie de sessão HttpOnly
+  ok   cookie de sessão SameSite=Lax
+  ok   GET /.env -> 404
+  ok   GET /src/config.php -> 404 (fora do document root)
+  ok   GET /scripts/seed.php -> 404 (script de init fora do document root)
+  ok   GET /database/schema.sql -> 404
+  ok   path traversal /../.env não vaza DB_PASS
+  ok   .env está no .gitignore
+  ok   nenhum arquivo .env versionado no Git
+  ok   a seed recusa rodar duas vezes
+  ok   fixação: ID escolhido pelo atacante é descartado no login
+  ok   ID de sessão muda no login
+
+== E09 — Integridade no próprio banco (defesa em profundidade)
+  ok   UNIQUE(email) barra duplicata direta
+  ok   CHECK barra título só com espaços
+  ok   ENUM barra categoria inválida
+  ok   FK barra chamado de usuário inexistente
+  ok   FK RESTRICT barra apagar usuário com chamados
+  ok   DEFAULT: perfil nasce 'funcionario'
+
+== E10 — Saúde do servidor durante os testes
+  ok   nenhum HTTP 500
+  ok   nenhum Warning/Notice/Fatal/Deprecated no log
+
+================ RESUMO POR ITEM DA CHECKLIST (seção 8 da atividade) ================
+  A01  APROVADO  (14 verificações ok, 0 falharam)
+  A02  APROVADO  (8 verificações ok, 0 falharam)
+  A03  APROVADO  (7 verificações ok, 0 falharam)
+  A04  APROVADO  (29 verificações ok, 0 falharam)
+  A05  APROVADO  (10 verificações ok, 0 falharam)
+  A06  APROVADO  (12 verificações ok, 0 falharam)
+  A07  APROVADO  (11 verificações ok, 0 falharam)
+  A08  APROVADO  (16 verificações ok, 0 falharam)
+  A09  APROVADO  (20 verificações ok, 0 falharam)
+  A10  APROVADO  (21 verificações ok, 0 falharam)
+  A11  APROVADO  (21 verificações ok, 0 falharam)
+  A12  APROVADO  (8 verificações ok, 0 falharam)
+=====================================================================================
+TOTAL: 275 verificações passaram, 0 falharam.
