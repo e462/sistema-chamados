@@ -5,8 +5,7 @@ Funcionários abrem e acompanham chamados; o administrador atende. O foco é **a
 
 **Stack:** PHP 8.1+ (PDO) · MySQL 8 / MariaDB 10.5+ · HTML + CSS próprio (sem framework e sem CDN; o único JavaScript é o botão de mostrar/ocultar senha).
 
-> **Repositório:** _(cole aqui o link do seu GitHub)_
-
+> **Repositório:** https://github.com/e462/sistema-chamados
 | Documento | Conteúdo |
 |---|---|
 | [`PLANEJAMENTO.md`](PLANEJAMENTO.md) | Escopo do MVP, backlog técnico, arquitetura e decisões |
