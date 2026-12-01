@@ -27,7 +27,53 @@ A atividade permite desenvolvimento integral com IA, desde que o aluno consiga e
 
 ## 3. Prompts próprios do aluno
 
-_(acrescente aqui, se houver)_
+Prompts que eu (Lucas) escrevi durante o desenvolvimento, com a redação ajustada
+para ficar legível. O conteúdo de cada pedido é o que realmente enviei.
+
+### 3.1 Definir o projeto
+> Envio o PDF da Atividade Final (sistema de chamados seguro em PHP + MySQL,
+> com perfis funcionário e administrador). Quero seguir esse PDF e entregar o
+> sistema completo, com documentação (README, PLANEJAMENTO, SEGURANCA, TESTES,
+> PROMPTS) e histórico de commits.
+
+**Resultado:** sistema completo, testado e documentado.
+**O que revisei:** testei no meu computador com XAMPP e confirmei que abre e funciona.
+
+### 3.2 Corrigir a exclusão de chamados
+> Dá para abrir chamados, mas não consigo excluí-los. Tenho 3 chamados abertos
+> que não consigo fechar.
+
+**Resultado:** a IA explicou a regra RF04 (funcionário só edita e exclui chamado
+com status "pendente") e deixou os botões Editar/Excluir visíveis na lista.
+**O que aprendi:** a restrição é uma regra de segurança, não um erro do sistema.
+
+### 3.3 Botão de mostrar senha
+> Quero um botão de mostrar/ocultar a senha na tela de login.
+
+**Resultado:** botão implementado em `public/js/app.js`, sem biblioteca externa
+(para manter a política CSP restrita).
+
+### 3.4 Redesenho do front-end
+> O front-end está fraco. Quero uma paleta de preto, branco e detalhes em
+> vermelho, com as áreas da tela mais bem divididas por setor, e o site em
+> geral mais bonito.
+
+**Resultado:** novo `style.css` com layout lateral (sidebar), cartões de resumo
+e tema preto/branco/vermelho.
+
+### 3.5 Cores nas tags
+> Quero cores nas tags de status (pendente, em atendimento, resolvido) e de
+> prioridade: verde, amarelo e vermelho no status; laranja na prioridade média,
+> amarelo na baixa e vermelho forte na alta. Pode mandar só o CSS, que eu
+> troco direto na pasta.
+
+**Resultado:** `style.css` atualizado e substituído por mim na pasta do projeto.
+
+### 3.6 Publicação
+> Como publico o projeto no GitHub usando o GitHub Desktop?
+
+**Resultado:** passo a passo seguido por mim; repositório publicado em
+https://github.com/e462/sistema-chamados
 
 ## 4. Decisões/sugestões da IA que foram revistas
 
